@@ -16,6 +16,7 @@ export interface DeliveryOrder {
   customer_name: string;
   customer_phone: string;
   delivery_address: string;
+  address_change_count?: number;
   special_instructions?: string | null;
   total_price: string | number;
   delivery_distance_km?: number;

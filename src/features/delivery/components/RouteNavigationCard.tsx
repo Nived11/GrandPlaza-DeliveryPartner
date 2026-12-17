@@ -101,6 +101,11 @@ export default function RouteNavigationCard({ order }: RouteNavigationCardProps)
             <p className="text-sm text-white font-semibold leading-relaxed mt-0.5">
               {order.delivery_address}
             </p>
+            {(order.address_change_count ?? 0) > 0 && (
+              <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                Address changed by customer
+              </span>
+            )}
           </div>
         </div>
       </div>
