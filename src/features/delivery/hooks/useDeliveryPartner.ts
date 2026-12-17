@@ -230,12 +230,8 @@ export function useDeliveryPartner() {
       if (now - lastLocationSentRef.current >= 4000) {
         lastLocationSentRef.current = now;
         setGpsStatus('active');
-        updateLocationApi(coords.latitude, coords.longitude, false, Math.round(accuracy)).catch((err) => {
-          if (err?.response?.status === 401 && err?.response?.data?.error?.includes('another device')) {
-            toast.error('You were logged out because this account was opened on another phone!');
-            if (typeof window !== 'undefined') window.location.href = '/login';
-          }
-        });
+        // A session taken over by another phone is handled in the axios interceptor.
+        updateLocationApi(coords.latitude, coords.longitude, false, Math.round(accuracy)).catch(() => {});
       }
     };
 

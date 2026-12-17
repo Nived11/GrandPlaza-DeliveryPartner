@@ -24,6 +24,42 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
+// The login was taken over by another phone. The access token is still valid, so a plain
+// redirect to /login would be bounced straight back by the middleware: the HttpOnly
+// cookies have to be cleared by the server first.
+let isLeaving = false;
+
+function isDeviceSessionError(error: any): boolean {
+  const message = error.response?.data?.error;
+  return (
+    error.response?.status === 401 &&
+    typeof message === 'string' &&
+    (message.includes('another device') || message.includes('Device session token required'))
+  );
+}
+
+async function leaveReplacedSession() {
+  if (isLeaving || typeof window === 'undefined') return;
+  isLeaving = true;
+  toast.error('This account was opened on another phone. Please login again.', {
+    id: 'device-session',
+    duration: 10000,
+  });
+  try {
+    await axiosInstance.post('/accounts/logout', undefined, { timeout: 15000 });
+  } catch {
+    // No network or server down: stay here, the next request will try again.
+    isLeaving = false;
+    return;
+  }
+  sessionStorage.setItem('is_logging_out', 'true');
+  localStorage.clear();
+  setTimeout(() => {
+    sessionStorage.removeItem('is_logging_out');
+    window.location.replace('/login');
+  }, 1500);
+}
+
 axiosInstance.interceptors.request.use((config) => {
   (config as any)._sentAt = Date.now();
   return config;
@@ -37,6 +73,11 @@ axiosInstance.interceptors.response.use(
 
     // If user is currently logging out, avoid refresh loops or redundant alerts
     if (typeof window !== 'undefined' && sessionStorage.getItem('is_logging_out') === 'true') {
+      return Promise.reject(error);
+    }
+
+    if (isDeviceSessionError(error)) {
+      void leaveReplacedSession();
       return Promise.reject(error);
     }
 
