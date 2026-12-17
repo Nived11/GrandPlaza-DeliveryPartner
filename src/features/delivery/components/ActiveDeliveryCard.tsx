@@ -83,7 +83,7 @@ export default function ActiveDeliveryCard({
                 <span className="text-[10px] font-black uppercase tracking-widest text-amber-100 block">
                   Cash on Delivery (COD)
                 </span>
-                <span className="text-base font-black text-white">
+                <span className="text-lg font-black text-white">
                   COLLECT ₹{order.total_price} CASH
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function ActiveDeliveryCard({
             <button
               onClick={onOpenCompleteModal}
               disabled={isCompleting}
-              className="text-[10px] text-emerald-700 font-bold underline hover:text-emerald-900 cursor-pointer"
+              className="min-h-[44px] px-3 text-xs text-emerald-700 font-bold underline hover:text-emerald-900 cursor-pointer flex items-center"
             >
               Direct Tap
             </button>

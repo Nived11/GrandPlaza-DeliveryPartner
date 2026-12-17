@@ -48,16 +48,16 @@ export default function DutyStatusBanner({
         <button
           onClick={onRefresh}
           disabled={refreshing}
-          className="p-2 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-slate-900 hover:bg-gray-50 transition cursor-pointer"
+          className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-slate-900 hover:bg-gray-50 transition flex items-center justify-center cursor-pointer"
           title="Refresh orders"
         >
-          <RotateCw size={14} className={refreshing ? 'animate-spin' : ''} />
+          <RotateCw size={15} className={refreshing ? 'animate-spin' : ''} />
         </button>
 
         <button
           onClick={onToggleDuty}
           disabled={isToggling}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition active:scale-95 cursor-pointer shadow-xs ${
+          className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition active:scale-95 cursor-pointer shadow-xs ${
             isOnDuty
               ? 'bg-white border border-red-200 text-red-600 hover:bg-red-50'
               : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/30'

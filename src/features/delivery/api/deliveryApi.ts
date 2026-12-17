@@ -68,3 +68,11 @@ export const updateLocationApi = async (
   const response = await axiosInstance.post('/delivery/update-location', payload);
   return response.data;
 };
+
+// 📞 9. Initiate masked Exotel call to customer without exposing phone number
+export const callCustomerApi = async (
+  orderId: number
+): Promise<{ message: string; call_sid?: string }> => {
+  const response = await axiosInstance.post(`/delivery/orders/${orderId}/call-customer`);
+  return response.data;
+};

@@ -15,7 +15,7 @@ export default function DeliveryHeader() {
   }, []);
 
   return (
-    <header className="h-16 bg-slate-900 border-b border-slate-800 text-white flex items-center justify-between px-4 sticky top-0 z-40 shadow-sm max-w-md mx-auto w-full">
+    <header className="min-h-16 pt-[env(safe-area-inset-top)] bg-slate-900 border-b border-slate-800 text-white flex items-center justify-between px-4 sticky top-0 z-40 shadow-sm max-w-md mx-auto w-full">
       {/* Brand Identity */}
       <div className="flex items-center gap-2.5">
         <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-serif font-black text-base shadow-sm">

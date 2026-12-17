@@ -5,6 +5,8 @@ import { Inter } from 'next/font/google';
 import { usePathname } from 'next/navigation';
 import DeliveryHeader from '@/components/common/DeliveryHeader';
 import DeliveryBottomNav from '@/components/common/DeliveryBottomNav';
+import OfflineIndicator from '@/components/common/OfflineIndicator';
+import { unlockDeliveryAudio } from '@/features/delivery/utils/deliveryAudio';
 import '@/app/globals.css';
 import { Toaster } from 'sonner';
 
@@ -25,6 +27,17 @@ export default function RootLayout({
         .register('/sw.js')
         .catch((err) => console.debug('SW reg failed:', err));
     }
+
+    // Unlock mobile Web Audio on first user interaction
+    const handleUnlock = () => {
+      unlockDeliveryAudio();
+    };
+    window.addEventListener('pointerdown', handleUnlock, { once: true, passive: true });
+    window.addEventListener('keydown', handleUnlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+    };
   }, []);
 
   return (
@@ -75,6 +88,7 @@ export default function RootLayout({
           </div>
         ) : (
           <div className="min-h-screen bg-[#F4F6F8] flex flex-col w-full relative">
+            <OfflineIndicator />
             <DeliveryHeader />
 
             {/* Main Viewport Container */}

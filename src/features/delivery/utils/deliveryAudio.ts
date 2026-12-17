@@ -2,6 +2,7 @@
 
 let audioCtx: AudioContext | null = null;
 let alertLoopInterval: NodeJS.Timeout | null = null;
+let audioUnlocked = false;
 
 const getAudioContext = (): AudioContext | null => {
   if (typeof window === 'undefined') return null;
@@ -17,6 +18,28 @@ const getAudioContext = (): AudioContext | null => {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
+};
+
+/**
+ * 🔓 Unlock Web Audio on first user gesture (iOS Safari / Android Chrome)
+ */
+export const unlockDeliveryAudio = () => {
+  if (audioUnlocked || typeof window === 'undefined') return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+    audioUnlocked = true;
+  } catch {
+    // will retry on next gesture
+  }
 };
 
 /**

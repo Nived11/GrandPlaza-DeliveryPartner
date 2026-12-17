@@ -114,7 +114,7 @@ export default function AvailablePickupsList({
                   <span className="font-bold block text-slate-900">
                     {order.customer_name}
                   </span>
-                  <p className="text-gray-500 truncate text-[11px]">
+                  <p className="text-slate-800 text-xs font-semibold leading-snug line-clamp-2">
                     {order.delivery_address}
                   </p>
                 </div>
@@ -132,7 +132,7 @@ export default function AvailablePickupsList({
               <button
                 onClick={() => onAccept(order.id)}
                 disabled={isAccepting === order.id || !isOnDuty}
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-[48px] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isAccepting === order.id ? (
                   <>

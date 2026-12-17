@@ -19,12 +19,16 @@ import {
   DeliveryOrder,
 } from '../types/deliveryTypes';
 import { playDeliveryCompleteChime } from '../utils/deliveryAudio';
+import { useWakeLock } from '@/hooks/useWakeLock';
+
+export type GpsReadinessStatus = 'idle' | 'active' | 'error' | 'unsupported';
 
 export const MAX_BATCH_LIMIT = 4;
 
 export function useDeliveryPartner() {
   const [profile, setProfile] = useState<DeliveryBoyProfileData | null>(null);
   const [isOnDuty, setIsOnDuty] = useState(true);
+  const [gpsStatus, setGpsStatus] = useState<GpsReadinessStatus>('idle');
   const [activeDeliveries, setActiveDeliveries] = useState<DeliveryAssignment[]>([]);
   const [availableOrders, setAvailableOrders] = useState<DeliveryOrder[]>([]);
   const [incomingOrderOffer, setIncomingOrderOffer] = useState<DeliveryOrder | null>(null);
@@ -157,9 +161,28 @@ export function useDeliveryPartner() {
     return () => clearInterval(interval);
   }, [loadDeliveryData]);
 
+  // Keep screen awake while rider is On Duty
+  useWakeLock(isOnDuty);
+
+  // Auto-refresh orders when mobile connection returns
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleNetworkRestored = () => {
+      loadDeliveryData(true);
+      fetchProfile();
+    };
+    window.addEventListener('delivery-network-restored', handleNetworkRestored);
+    return () => window.removeEventListener('delivery-network-restored', handleNetworkRestored);
+  }, [loadDeliveryData, fetchProfile]);
+
   // 📍 4. Live GPS Location Tracking
   useEffect(() => {
-    if (!isOnDuty || typeof navigator === 'undefined' || !navigator.geolocation) {
+    if (!isOnDuty) {
+      setGpsStatus('idle');
+      return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsStatus('unsupported');
       return;
     }
 
@@ -170,7 +193,7 @@ export function useDeliveryPartner() {
       window.location.hostname !== 'localhost' &&
       window.location.hostname !== '127.0.0.1'
     ) {
-      toast.warning('Live GPS requires secure HTTPS! Please open https://delivery.grandeplaza.com');
+      toast.warning('Live GPS requires secure HTTPS! Please open https://delivery.empireplazakochi.com');
     }
 
     // Helper to notify server when GPS is lost or disabled
@@ -206,6 +229,7 @@ export function useDeliveryPartner() {
 
       if (now - lastLocationSentRef.current >= 4000) {
         lastLocationSentRef.current = now;
+        setGpsStatus('active');
         updateLocationApi(coords.latitude, coords.longitude, false, Math.round(accuracy)).catch((err) => {
           if (err?.response?.status === 401 && err?.response?.data?.error?.includes('another device')) {
             toast.error('You were logged out because this account was opened on another phone!');
@@ -217,6 +241,7 @@ export function useDeliveryPartner() {
 
     const handleGeoError = (err: GeolocationPositionError) => {
       if (err.code === 1 || err.code === 2) {
+        setGpsStatus('error');
         notifyGpsLost();
         if (err.code === 1) {
           toast.error('GPS permission denied! Please allow location access in your browser settings.');
@@ -345,6 +370,7 @@ export function useDeliveryPartner() {
   return {
     profile,
     isOnDuty,
+    gpsStatus,
     activeDeliveries,
     activeDelivery: activeDeliveries[0] || null, // Backwards compatibility
     availableOrders,

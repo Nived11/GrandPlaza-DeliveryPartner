@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Lock, User, Loader2, AlertCircle, Eye, EyeOff, ShieldCheck, Shield, Bike, Package } from "lucide-react";
+import { Lock, Phone, Loader2, AlertCircle, Eye, EyeOff, ShieldCheck, Shield, Bike, Package } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDeliveryAuth } from "../hooks/useDeliveryAuth"; // 👈 Updated Hook
 import PWAInstallButton from "@/components/common/PWAInstallButton";
@@ -172,22 +172,25 @@ export default function DeliveryLoginForm() {
                 )}
               </AnimatePresence>
 
-              {/* USERNAME INPUT */}
+              {/* MOBILE NUMBER INPUT */}
               <div className="space-y-1 text-left">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-brand-gold font-sans">
-                  Username
+                  Mobile Number
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-brand-gold">
-                    <User size={16} />
+                    <Phone size={16} />
                   </div>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={10}
                     required
-                    placeholder="Enter your username"
+                    placeholder="Enter 10-digit mobile number"
                     value={credentials.username}
-                    onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 text-xs sm:text-sm bg-black/40 border border-brand-gold/30 rounded-xl focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 transition-all font-medium text-brand-cream outline-none placeholder:text-brand-cream/40 font-sans shadow-sm"
+                    onChange={(e) => setCredentials({ ...credentials, username: e.target.value.replace(/\D/g, "").slice(0, 10) })}
+                    className="w-full min-h-[48px] pl-10 pr-4 py-3 text-base bg-black/40 border border-brand-gold/30 rounded-xl focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 transition-all font-medium text-brand-cream outline-none placeholder:text-brand-cream/40 font-sans shadow-sm"
                   />
                 </div>
               </div>
@@ -203,11 +206,12 @@ export default function DeliveryLoginForm() {
                   </div>
                   <input
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     required
                     placeholder="Enter your password"
                     value={credentials.password}
                     onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-                    className="w-full pl-10 pr-11 py-3 text-xs sm:text-sm bg-black/40 border border-brand-gold/30 rounded-xl focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 transition-all font-medium text-brand-cream outline-none placeholder:text-brand-cream/40 font-sans shadow-sm"
+                    className="w-full min-h-[48px] pl-10 pr-11 py-3 text-base bg-black/40 border border-brand-gold/30 rounded-xl focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 transition-all font-medium text-brand-cream outline-none placeholder:text-brand-cream/40 font-sans shadow-sm"
                   />
                   
                   {/* Eye Toggle Button */}

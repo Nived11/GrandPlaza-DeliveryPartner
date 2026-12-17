@@ -1,34 +1,48 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Compass,
   MapPin,
   Store,
   Navigation,
   Phone,
-  MessageSquare,
+  ShieldCheck,
   Clock,
   AlertCircle,
   ExternalLink,
+  Loader2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { DeliveryOrder } from '../types/deliveryTypes';
+import { callCustomerApi } from '../api/deliveryApi';
+import { extractErrorMessages } from '@/utils/extractErrorMessages';
 
 interface RouteNavigationCardProps {
   order: DeliveryOrder;
 }
 
 export default function RouteNavigationCard({ order }: RouteNavigationCardProps) {
+  const [isCalling, setIsCalling] = useState(false);
+
   const mapsNavigationUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
     order.delivery_address || 'Empire Plaza'
   )}`;
 
-  // Clean phone number for WhatsApp
-  const cleanPhone = order.customer_phone ? order.customer_phone.replace(/\D/g, '') : '';
-  const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(
-    `Hello ${order.customer_name}, I am your Empire Plaza delivery partner for Order #${order.id}. I am on my way to your location!`
-  )}`;
+  const handleMaskedCall = async () => {
+    if (isCalling) return;
+    setIsCalling(true);
+    try {
+      const res = await callCustomerApi(order.id);
+      toast.success(
+        res?.message || 'Connecting call to your phone. Please pick up!'
+      );
+    } catch (err) {
+      toast.error(extractErrorMessages(err) || 'Could not connect masked call.');
+    } finally {
+      setIsCalling(false);
+    }
+  };
 
   return (
     <div className="bg-gradient-to-b from-slate-900 to-slate-950 rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-800 text-white space-y-4 shadow-xl">
@@ -84,7 +98,7 @@ export default function RouteNavigationCard({ order }: RouteNavigationCardProps)
             <h4 className="text-sm font-black text-white truncate">
               {order.customer_name}
             </h4>
-            <p className="text-xs text-slate-300 font-medium leading-relaxed mt-0.5">
+            <p className="text-sm text-white font-semibold leading-relaxed mt-0.5">
               {order.delivery_address}
             </p>
           </div>
@@ -109,32 +123,37 @@ export default function RouteNavigationCard({ order }: RouteNavigationCardProps)
           href={mapsNavigationUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition active:scale-[0.98]"
+          className="w-full min-h-[48px] py-3.5 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition active:scale-[0.98]"
         >
           <Compass size={17} className="animate-spin" style={{ animationDuration: '6s' }} />
           <span>Start Turn-by-Turn GPS Navigation</span>
           <ExternalLink size={14} className="opacity-70" />
         </a>
 
-        {/* Quick Contact Options */}
-        <div className="grid grid-cols-2 gap-2">
-          <a
-            href={`tel:${order.customer_phone}`}
-            className="py-2.5 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95"
+        {/* Quick Masked Call Option (Privacy Protected) */}
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={handleMaskedCall}
+            disabled={isCalling}
+            className="w-full min-h-[48px] py-3 px-4 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
-            <Phone size={14} />
-            <span>Call Customer</span>
-          </a>
-
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="py-2.5 px-3 bg-teal-600/20 hover:bg-teal-600/30 border border-teal-500/40 text-teal-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95"
-          >
-            <MessageSquare size={14} />
-            <span>WhatsApp</span>
-          </a>
+            {isCalling ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                <span>Connecting Masked Call...</span>
+              </>
+            ) : (
+              <>
+                <Phone size={15} />
+                <span>Call Customer (Private)</span>
+                <ShieldCheck size={14} className="text-emerald-400" />
+              </>
+            )}
+          </button>
+          <p className="text-[10px] text-slate-400 text-center">
+            Your number &amp; customer number stay hidden via Empire Plaza bridge
+          </p>
         </div>
       </div>
 
