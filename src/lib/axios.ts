@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { toast } from 'sonner';
+import { isSessionOver, refreshSession } from './refreshSession';
 
 const axiosInstance = axios.create({
   baseURL: '/api',
@@ -22,6 +23,11 @@ const processQueue = (error: any, token: string | null = null) => {
   });
   failedQueue = [];
 };
+
+axiosInstance.interceptors.request.use((config) => {
+  (config as any)._sentAt = Date.now();
+  return config;
+});
 
 axiosInstance.interceptors.response.use(
   (response) => response,
@@ -68,7 +74,10 @@ axiosInstance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await axiosInstance.post('/accounts/token/refresh');
+        await refreshSession(
+          () => axiosInstance.post('/accounts/token/refresh', undefined, { timeout: 20000 }),
+          originalRequest._sentAt,
+        );
 
         isRefreshing = false;
         processQueue(null);
@@ -77,6 +86,9 @@ axiosInstance.interceptors.response.use(
       } catch (refreshError) {
         isRefreshing = false;
         processQueue(refreshError, null);
+
+        // Server restarting or no network: fail this request but keep the user logged in.
+        if (!isSessionOver(refreshError)) return Promise.reject(refreshError);
         
         if (typeof window !== 'undefined') {
           localStorage.clear();
